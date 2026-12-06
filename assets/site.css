@@ -1,0 +1,82 @@
+/*
+VOICE  hivatalos, de barátságos kari tájékoztató – nyugodt, rendezett
+IDEA   tantervi háló: félévek → specializációk, mint egy kari kiadvány
+PICTURE a kezdőlapon kirajzolt tantervi hálózat (SVG)
+COLOUR BME bordó (domináns), halvány rózsa mezők (támasz), fehér alap
+TYPE   serif címek (Noto Serif / Georgia), rendszer sans törzsszöveg
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141012);--soft:light-dark(#f6eef0,#22191c);--soft2:light-dark(#efe1e5,#2c2024);
+  --ink:light-dark(#1d1a1b,#efe7e9);--muted:light-dark(#5e5458,#b5a7ac);--line:light-dark(#e6dadd,#3a2d32);
+  --brand:light-dark(#8e1b3a,#e0829b);--brand-deep:#6e1430;--onbrand:#ffffff;
+  --serif:"Noto Serif",Georgia,"Times New Roman",serif;
+  --sans:"Noto Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--maxw:1180px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,46px);margin:0 0 .3em}
+h2{font-size:clamp(22px,2.6vw,28px);margin:0 0 .5em;color:var(--brand)}
+h3{font-size:19px;margin:0 0 .35em}
+p{margin:0 0 1em;max-width:70ch}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* fejléc */
+.site-top{background:#8e1b3a;color:var(--onbrand)}
+.site-top .wrap{display:flex;align-items:center;gap:18px;min-height:68px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:10px 0}
+.brand .mark{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.01em;border-right:1px solid rgba(255,255,255,.45);padding-right:12px}
+.brand .full{font-size:12.5px;line-height:1.3;opacity:.92;max-width:22ch}
+.menu-btn{display:none;margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;font:inherit;font-size:15px;padding:8px 12px;min-height:44px;cursor:pointer}
+nav.main{margin-left:auto;display:flex;flex-wrap:wrap;gap:2px}
+nav.main a{color:#fff;text-decoration:none;font-size:14.5px;padding:9px 10px;border-radius:8px;opacity:.9}
+nav.main a:hover{background:rgba(255,255,255,.12);opacity:1}
+nav.main a[aria-current=page]{background:rgba(255,255,255,.18);opacity:1;font-weight:600}
+@media(max-width:1000px){.menu-btn{display:block}nav.main{display:none;width:100%;flex-direction:column;padding-bottom:12px}nav.main.open{display:flex}}
+
+.testbar{background:var(--soft2);color:var(--ink);font-size:14px}
+.testbar .wrap{padding-top:8px;padding-bottom:8px}
+
+/* oldalfej */
+.pagehead{background:var(--soft);border-bottom:1px solid var(--line)}
+.pagehead .wrap{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(22px,3vw,36px)}
+.pagehead .lead{font-size:18px;color:var(--muted);max-width:66ch;margin:0}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:10px}
+.crumb a{color:var(--muted)}
+
+main .band{padding:clamp(28px,4vw,56px) 0}
+main .band+.band{border-top:1px solid var(--line)}
+
+/* kártyák */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:6px}
+.card p{margin:0;font-size:15.5px}
+.card .go{margin-top:auto;padding-top:10px;font-weight:600;font-size:15px}
+a.card{text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--brand);transform:translateY(-2px)}
+a.card .go{color:var(--brand)}
+.status{align-self:flex-start;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft2);color:var(--muted)}
+.status.live{background:#8e1b3a;color:#fff}
+.status.beta{background:var(--soft2);color:var(--brand)}
+
+.two{display:grid;gap:clamp(20px,4vw,48px);grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.note{background:var(--soft);border-left:4px solid var(--brand);border-radius:0 10px 10px 0;padding:14px 18px;font-size:15.5px}
+.note p:last-child{margin:0}
+ul.list{padding-left:1.2em;margin:0 0 1em}ul.list li{margin:.35em 0;max-width:70ch}
+.levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin:14px 0 18px}
+.levels div{border-radius:10px;padding:12px 14px;font-size:15px}
+.levels b{display:block;font-family:var(--serif);font-size:17px;margin-bottom:2px}
+.lv0{background:#262123;color:#fff}.lv1{background:var(--soft)}.lv2{background:var(--soft2)}.lv3{background:#8e1b3a;color:#fff}
+
+/* lábléc */
+.site-foot{background:var(--soft);border-top:1px solid var(--line);margin-top:24px;font-size:14px;color:var(--muted)}
+.site-foot .wrap{padding-top:28px;padding-bottom:32px;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.site-foot b{color:var(--ink)}
+.site-foot a{color:var(--muted)}

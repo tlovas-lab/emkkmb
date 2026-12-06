@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallgatói haladás- és tanácsadó – ÉMK KMB</title>
+<meta name="description" content="Önkiszolgáló tanácsadó prototípus a BME Építőmérnöki Kar hallgatóinak: erősség- és feladattípus-profil, kritikus tárgyak, specializáció-ajánlás a 2025-ös képzési program alapján.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#faf7f8; --panel:#ffffff; --ink:#1d1a1b; --muted:#5e5458; --line:#e6dadd;
+  --brand:#8e1b3a; --brand-ink:#6e1430; --accent:#c0506e;
+  --good:#1f7a46; --warn:#a35f00; --bad:#b3261e;
+  --chip:#f6eef0; --shadow:0 1px 2px rgba(48,16,26,.05),0 8px 24px rgba(48,16,26,.06);
+  --r:14px; --maxw:1100px;
+  --f-sans:"Noto Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --f-serif:"Noto Serif",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141012; --panel:#1d1619; --ink:#efe7e9; --muted:#b5a7ac; --line:#3a2d32;
+    --brand:#e0829b; --brand-ink:#f0b3c3; --accent:#e9a0b4;
+    --good:#5cc68a; --warn:#e3a44a; --bad:#ef7a6c; --chip:#2c2024;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141012; --panel:#1d1619; --ink:#efe7e9; --muted:#b5a7ac; --line:#3a2d32;
+  --brand:#e0829b; --brand-ink:#f0b3c3; --accent:#e9a0b4;
+  --good:#5cc68a; --warn:#e3a44a; --bad:#ef7a6c; --chip:#2c2024;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* közös KMB-sáv */
+.kmb-bar{background:#8e1b3a;color:#fff}
+.kmb-bar .in{max-width:var(--maxw);margin:0 auto;padding:0 16px;min-height:56px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kmb-bar a{color:#fff;text-decoration:none}
+.kmb-bar .mark{font-family:var(--f-serif);font-weight:700;font-size:19px;padding-right:12px;border-right:1px solid rgba(255,255,255,.45)}
+.kmb-bar .crumb{font-size:14px;opacity:.92}
+.kmb-bar .crumb a{text-decoration:underline;text-underline-offset:3px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
+header.top{padding:26px 0 10px}
+.eyebrow{font-size:13px;color:var(--brand);font-weight:700}
+h1,h2,h3{font-family:var(--f-serif);font-weight:600}
+h1{font-size:clamp(26px,3.6vw,36px);margin:.25em 0 .2em;line-height:1.12}
+.lead{color:var(--muted);max-width:70ch;margin:.2em 0 0;font-size:16px}
+.pilot{display:inline-block;margin-top:12px;font-size:13px;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border:1px solid color-mix(in srgb,var(--warn) 32%,transparent);padding:6px 10px;border-radius:999px}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;gap:4px;flex-wrap:wrap;padding:14px 16px 10px;border-bottom:1px solid var(--line);margin-top:14px}
+nav.tabs button{font:inherit;font-weight:600;font-size:15px;color:var(--muted);background:transparent;border:0;padding:10px 14px;min-height:44px;border-radius:10px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--brand-ink);background:var(--chip)}
+nav.tabs button:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+main{padding:22px 16px 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.panel+.panel{margin-top:16px}
+h2{font-size:20px;margin:2px 0 4px;color:var(--brand)}
+h3{font-size:16px;margin:18px 0 8px}
+.sub{color:var(--muted);font-size:14px;margin:.2em 0 0}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 18px}
+.toolbar .spacer{flex:1}
+.sem{margin-top:18px}
+.sem h3{display:flex;align-items:baseline;gap:10px}
+.sem h3 .cr{font-size:13px;color:var(--muted);font-weight:500;font-family:var(--f-sans)}
+.tscroll{overflow-x:auto}
+table.courses{width:100%;border-collapse:collapse;font-size:14px}
+table.courses th,table.courses td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.courses th{font-size:12px;color:var(--muted);font-weight:700}
+.cname{font-weight:600}
+.ccode{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.tag.V{color:#fff;background:var(--brand)}
+.tag.F{color:var(--brand-ink);background:color-mix(in srgb,var(--brand) 16%,transparent)}
+select.grade,input.partial{font:inherit;font-size:16px;padding:6px 6px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+input.partial{max-width:84px}
+td.gc{width:140px}td.pc{width:150px}
+.flag-gate{color:var(--brand);font-weight:700;font-size:12px}
+.note{font-size:13px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.mcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.mcard .k{font-size:13px;color:var(--muted);font-weight:600}
+.mcard .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.bar{height:9px;border-radius:999px;background:var(--chip);overflow:hidden;margin-top:6px}
+.bar>span{display:block;height:100%;border-radius:999px;background:var(--brand)}
+.barrow{display:grid;grid-template-columns:220px minmax(0,1fr) 46px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.barrow .lbl{color:var(--ink);font-weight:600}
+.barrow .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+@media(max-width:560px){.barrow{grid-template-columns:130px minmax(0,1fr) 40px;font-size:13px}}
+.speccard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:var(--panel)}
+.speccard.elig{border-left:4px solid var(--good)}
+.speccard.inelig{border-left:4px solid var(--line)}
+.speccard .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.speccard .rank{font-size:12px;font-weight:800;color:#fff;background:#8e1b3a;border-radius:999px;width:24px;height:24px;display:grid;place-items:center;flex:none}
+.speccard .nm{font-weight:700;font-size:16px}
+.speccard .score{margin-left:auto;font-weight:800;font-size:15px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.pill.ok{color:var(--good);background:color-mix(in srgb,var(--good) 15%,transparent)}
+.pill.no{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.expl{font-size:14px;color:var(--muted);margin-top:8px}
+.expl b{color:var(--ink)}
+.flaglist li{margin:8px 0;font-size:14px}
+.flaglist .why{color:var(--muted)}
+.sev{font-weight:700}
+.sev.bad{color:var(--bad)}.sev.warn{color:var(--warn)}.sev.ok{color:var(--good)}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+details.m{border:1px solid var(--line);border-radius:12px;padding:0;margin:12px 0;overflow:hidden;background:var(--panel)}
+details.m>summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:15px;list-style:none}
+details.m>summary::-webkit-details-marker{display:none}
+details.m>summary::before{content:"▸";color:var(--muted);margin-right:9px}
+details.m[open]>summary::before{content:"▾"}
+details.m .body{padding:4px 16px 16px}
+.axis-def{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:12px 0}
+.axis-def b{display:block}
+.matrix{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.matrix th,.matrix td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.matrix th{background:var(--chip);color:var(--muted);font-weight:700;font-size:12px}
+.matrix td.rowh{text-align:left;font-weight:600}
+.m3{background:color-mix(in srgb,var(--brand) 26%,transparent)}
+.m2{background:color-mix(in srgb,var(--brand) 13%,transparent)}
+.m1{background:color-mix(in srgb,var(--brand) 5%,transparent)}
+.foot{color:var(--muted);font-size:13px;margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+.hide{display:none!important}
+ul.clean{margin:.4em 0;padding-left:1.1em}
+ul.clean li{margin:.3em 0}
+.fb{margin-top:16px}
+.fb textarea{width:100%;min-height:90px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="kmb-bar"><div class="in">
+  <a class="mark" href="../../">ÉMK KMB</a>
+  <span class="crumb"><a href="../">Tanácsadó eszközök</a> / Hallgatói haladás- és tanácsadó</span>
+</div></div>
+
+<header class="top"><div class="wrap">
+  <div class="eyebrow">Építőmérnöki BSc · tesztverzió</div>
+  <h1>Hallgatói haladás- és tanácsadó</h1>
+  <p class="lead">Önkiszolgáló eszköz: felviszed az érdemjegyeidet és részteljesítményeidet, az eszköz pedig visszajelzést ad az <b>erősségeidről feladattípusok szerint</b>, a <b>kritikussá válható tárgyakról</b>, és a <b>2025-ös képzési program szabályai</b> alapján rangsorolja a hat specializációt. Minden javaslat indoklással együtt jelenik meg.</p>
+  <span class="pilot">Döntéstámogató tesztverzió – nem helyettesíti a hivatalos tanulmányi tájékoztatást. Minden adat a böngésződben marad.</span>
+</div></header>
+
+<nav class="tabs wrap" role="tablist" aria-label="Nézetek">
+  <button role="tab" aria-selected="true" data-tab="input">1 · Adatfelvitel</button>
+  <button role="tab" aria-selected="false" data-tab="out">2 · Elemzés és tanácsadás</button>
+  <button role="tab" aria-selected="false" data-tab="method">3 · Módszertan</button>
+</nav>
+
+<main class="wrap">
+
+<section id="tab-input">
+  <div class="toolbar">
+    <button class="btn" id="load-sample">Példa kitöltése</button>
+    <button class="btn ghost" id="clear">Ürítés</button>
+    <div class="spacer"></div>
+    <span class="note" id="progress"></span>
+  </div>
+  <div class="panel">
+    <h2>Közös törzs (1–4. félév)</h2>
+    <p class="sub">Ezek azok a tárgyak, amelyekre az 5. félévi specializációválasztás épül. Add meg az érdemjegyet (1–5), vagy ha a tárgy még folyamatban van, a részeredményt (pl. zárthelyi %). A <span class="flag-gate">★</span> a belépési kapukat jelöli (Matematika A1/A2, Szilárdságtan, Szakmai orientáció aláírás).</p>
+    <div id="semesters"></div>
+  </div>
+  <div class="panel">
+    <h3>Egyéb kötelező elemek</h3>
+    <p class="sub">Testnevelés, szaknyelv és a gazdasági-humán tárgyak kritériumkövetelmények: a diploma feltételei, de a specializáció-rangsorba nem számítanak be, ezért itt nem kérjük be őket.</p>
+  </div>
+</section>
+
+<section id="tab-out" class="hide">
+  <div id="out-empty" class="panel empty">Tölts ki legalább néhány érdemjegyet az <b>Adatfelvitel</b> fülön (vagy nyomd meg a „Példa kitöltése” gombot), és itt megjelenik az elemzés.</div>
+  <div id="out-body" class="hide">
+    <div class="panel"><h2>Összkép</h2><div class="cards" id="summary-cards"></div></div>
+    <div class="panel">
+      <h2>Erősségek tudásterület szerint</h2>
+      <p class="sub">A teljesített tárgyak kredittel súlyozott átlaga területenként. Azt mutatja, mely <b>szakterületek</b> mennek jól.</p>
+      <div id="cat-bars"></div>
+    </div>
+    <div class="panel">
+      <h2>Feladattípus-profil</h2>
+      <p class="sub">Milyen <b>jellegű feladatok</b> mennek jól? A profil a tárgyak óraszám-szerkezetéből (előadás / gyakorlat / labor) és értékelési módjából (vizsga vs. félévközi) származik – nem a szakterületből.</p>
+      <div id="axis-bars"></div>
+      <p class="expl" id="axis-insight"></p>
+    </div>
+    <div class="panel">
+      <h2>Figyelmeztetések · kritikussá válható tárgyak</h2>
+      <p class="sub">Gyenge vagy veszélyeztetett alapozó tárgyak, amelyek sok későbbi tárgynak előfeltételei. Ezekre érdemes most energiát fordítani.</p>
+      <ul class="flaglist" id="flags"></ul>
+    </div>
+    <div class="panel">
+      <h2>Specializáció-ajánlás</h2>
+      <p class="sub">Két, egymástól független szempont: <b>jogosultság és rangsor-esély</b> (a képzési program belépési feltételei és a rangsoroló tárgyak átlaga), illetve <b>erősségprofil-illeszkedés</b> (mennyire illik a specializáció jellege a feladattípus-profilodhoz). A sorrend a kettő együttese.</p>
+      <div id="specs"></div>
+    </div>
+    <div class="panel fb">
+      <h2>Visszajelzés a tesztverzióhoz</h2>
+      <p class="sub">Mennyire tűnik megalapozottnak az ajánlás? Mi hiányzik? A szöveget kimásolhatod, és elküldheted a Bizottságnak – az eszköz maga nem küld el semmit.</p>
+      <textarea id="fbtext" placeholder="Pl.: a Geotechnika rangsor-esélye szerintem túl alacsony, mert…"></textarea>
+      <div class="toolbar" style="margin-top:10px"><button class="btn" id="fbcopy">Szöveg másolása</button><span class="note" id="fbmsg"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-method" class="hide">
+  <div class="panel">
+    <h2>Módszertan és adatforrás</h2>
+    <p class="sub">Az eszköz nyilvános, ellenőrizhető forrásra épül: az <b>Építőmérnöki alapképzési szak képzési programja (nappali, magyar, 2025)</b> — a 2025/2026-tól belépő hallgatókra érvényes mintatanterv, az ismeretkörök (2.4.4), a specializáció-választás szabályai (2.7.1) és az egyes specializációk belépési feltételei (2.7.2–2.7.7). Minden pontszám visszavezethető a megadott jegyekre és a programban rögzített szabályokra.</p>
+    <p class="note">A logika szándékosan <b>szabályalapú és átlátható</b>, hogy a Bizottság és az oktatók ellenőrizhessék és finomíthassák a súlyokat. Az alábbi táblázatok az eszköz teljes „tudását” tartalmazzák.</p>
+  </div>
+  <details class="m" open><summary>A) Tárgy → tudásterület besorolás</summary><div class="body">
+    <p class="sub">A közös törzs tárgyai nyolc tudásterületbe sorolva (az ismeretkörök és a tanszéki gondozás szerint).</p>
+    <div id="m-cats"></div>
+  </div></details>
+  <details class="m"><summary>B) Feladattípus-tengelyek és tárgysúlyok</summary><div class="body">
+    <p class="sub">Hat feladattípus-tengely. Minden tárgy súlyokkal járul hozzá egy vagy több tengelyhez; a súlyok forrása a tárgy óraszám-szerkezete (EA/GYAK/LAB) és értékelési módja.</p>
+    <div id="m-axes-def"></div>
+    <h3>Tárgy–tengely mátrix</h3>
+    <div id="m-axis-matrix"></div>
+  </div></details>
+  <details class="m"><summary>C) Specializációk: belépési szabályok és illeszkedési profil</summary><div class="body">
+    <p class="sub">Minden specializációnál a képzési programban rögzített belépési/rangsorolási feltételek, valamint a feladattípus-igény profilja (0–100%), amelyből az illeszkedés számol.</p>
+    <div id="m-specs"></div>
+  </div></details>
+  <details class="m"><summary>D) Közös jogosultsági feltételek és a számítás lépései</summary><div class="body">
+    <h3>Minden specializációra érvényes előfeltétel (2.7.1)</h3>
+    <ul class="clean">
+      <li>Az első négy félévre előírt tárgyakból legalább <b>90 kredit</b> megszerezve.</li>
+      <li><b>Matematika A1</b> és <b>Matematika A2</b> teljesítve.</li>
+      <li><b>Szakmai orientáció</b> tárgyból megszerzett aláírás.</li>
+      <li>Ezen felül az adott specializáció saját belépési feltételei (C táblázat).</li>
+    </ul>
+    <p class="note">A jelentkezéskor legfeljebb három specializáció jelölhető meg sorrendben; a besorolás a specializáció rangsoroló tárgyainak súlyozott átlaga szerinti rangsor és a ponthatár alapján történik. A ponthatár évente, a jelentkezői mezőny függvényében alakul – ezt az eszköz nem ismerheti előre, ezért „rangsor-esélyt” becsül, nem garantált felvételt.</p>
+    <h3>A számítás lépései</h3>
+    <ol class="clean">
+      <li><b>Tudásterületi átlag</b> = a területhez tartozó teljesített tárgyak kredittel súlyozott érdemjegyátlaga.</li>
+      <li><b>Feladattípus-erősség</b> = a tengelyhez tartozó tárgyak (tárgysúly × kredit)-súlyozott érdemjegyátlaga, 0–100%-ra skálázva.</li>
+      <li><b>Kritikus tárgy</b> jelzés, ha egy sok továbbit megalapozó tárgy gyenge (&lt;3), vagy a részeredmény bukásközeli, vagy egy belépési kapu nem teljesül.</li>
+      <li><b>Specializációnként:</b> jogosultság ellenőrzése → rangsoroló tárgyak átlaga a küszöbhöz (3,0) mérve → erősségprofil-illeszkedés a feladattípus-igénnyel. A végső sorrend a rangsor-esély és az illeszkedés együttese.</li>
+    </ol>
+  </div></details>
+  <details class="m"><summary>E) Korlátok, következő lépések, adatvédelem</summary><div class="body">
+    <ul class="clean">
+      <li><b>Önbevallás:</b> az eszköz a hallgató által felvitt adatokból dolgozik; éles rendszerben a Neptun-import adná a hiteles alapot.</li>
+      <li><b>A súlyok kalibrálandók:</b> a feladattípus-súlyok és az illeszkedési profilok szakértői becslések — oktatói egyeztetéssel, majd historikus adatokon finomítandók.</li>
+      <li><b>Magyarázhatóság:</b> minden javaslat mellett ott az indok; az eszköz tanácsot ad, nem dönt a hallgató helyett.</li>
+      <li><b>Adatvédelem:</b> a tanulmányi teljesítmény személyes adat. Ez az eszköz semmit nem küld szerverre, minden a böngészőben marad. Éles, Neptunra kötött rendszerhez adatkezelési tájékoztató és hatásvizsgálat (DPIA) szükséges.</li>
+      <li><b>Következő lépések:</b> (1) súlyok oktatói validálása; (2) Neptun-/tanulmányi-import; (3) historikus kalibráció; (4) kiterjesztés az 5–8. félévi tárgyakra; (5) a kompetenciamérések eredményeinek becsatornázása.</li>
+    </ul>
+  </div></details>
+</section>
+
+<p class="foot">A BME Építőmérnöki Kar Képzésfejlesztési és Minőségbiztosítási Bizottságának tesztverziójú eszköze. Forrás: az építőmérnöki BSc képzési program (2025, nappali, magyar). A pontszámok döntéstámogatást szolgálnak, a hivatalos besorolási szabályok a Tanulmányi Rendszerben érvényesek.</p>
+</main>
+
+<script>
+"use strict";
+{
+const CATS = {
+  MAT:{hu:"Matematika &amp; természettudomány"}, MECH:{hu:"Mechanika &amp; tartószerkezetek"},
+  GEOT:{hu:"Geotechnika &amp; földtudomány"}, VIZ:{hu:"Vízépítés &amp; környezet"},
+  KOZL:{hu:"Közlekedés"}, GEOD:{hu:"Geodézia &amp; térinformatika"},
+  EPT:{hu:"Építéstechnológia &amp; anyagok"}, DIG:{hu:"Digitális &amp; programozás"}
+};
+const AXES = {
+  ABS:{hu:"Absztrakt-matematikai", d:"Elvont fogalmak, levezetések, vizsgán számonkért elmélet (matematika, mechanika elmélete)."},
+  SZAM:{hu:"Analitikus-számító (kézi)", d:"Feladatmegoldás, méretezés, számítás gyakorlaton – a „leül és kiszámolja” típus."},
+  TERV:{hu:"Tervezői-térbeli-grafikai", d:"Térlátás, rajz, szerkesztés, tervezési feladatok."},
+  DIG:{hu:"Digitális-programozói", d:"Programozás, BIM, modellalapú és adatkezelő eszközök."},
+  TEREP:{hu:"Terepi-mérési &amp; laboratóriumi", d:"Műszeres mérés, terepgyakorlat, laboratóriumi vizsgálat, kézzelfogható munka."},
+  ALK:{hu:"Gyakorlati-kivitelezési &amp; rendszerszemlélet", d:"Kivitelezés, üzemeltetés, rendszerek átlátása, alkalmazott mérnöki munka."}
+};
+const C = (code,name,sem,cr,ert,cat,comp,extra={})=>Object.assign({code,name,sem,cr,ert,cat,comp},extra);
+const COURSES = [
+  C("BMETEMIBsMMAT0-00","Matematika szintemelő",1,3,"F","MAT",{ABS:1}),
+  C("BMETEMIBsMMAT1-00","Matematika A1",1,6,"V","MAT",{ABS:.8,SZAM:.2},{gate:"mat"}),
+  C("BMEEOTMBsFC001-00","Statika szintemelő",1,3,"F","MECH",{SZAM:.7,ABS:.3}),
+  C("BMEEOTMBsFC002-00","Statika",1,5,"V","MECH",{SZAM:.6,ABS:.4}),
+  C("BMEEOEMBsFC001-00","Ábrázoló geometria",1,3,"F","EPT",{TERV:1}),
+  C("BMEEOFTBsFC001-00","Programozás alapjai",1,3,"F","DIG",{DIG:1}),
+  C("BMEEOGMBsFC001-00","Geológia",1,3,"V","GEOT",{TEREP:.4,ALK:.3,ABS:.3}),
+  C("BMEEOAFBsFC001-00","Geodézia I.",1,4,"V","GEOD",{TEREP:.7,SZAM:.2,DIG:.1}),
+  C("BMEEODHBsFC001-00","Szakmai orientáció",1,0,"A","EPT",{ALK:1},{gate:"orient"}),
+  C("BMETEMIBsMMAT2-00","Matematika A2",2,6,"V","MAT",{ABS:.8,SZAM:.2},{gate:"mat"}),
+  C("BMEEOTMBsFC003-00","Szilárdságtan",2,5,"V","MECH",{SZAM:.6,ABS:.4},{gate:"szil"}),
+  C("BMEEOGMBsFC002-00","Talajmechanika",2,4,"V","GEOT",{TEREP:.4,SZAM:.4,ALK:.2}),
+  C("BMEEOAFBsFC002-00","Geodézia II.",2,4,"V","GEOD",{TEREP:.7,SZAM:.2,DIG:.1}),
+  C("BMEEOAFBsFC003-00","Geodézia mérőgyakorlat",2,2,"F","GEOD",{TEREP:1}),
+  C("BMEEOEMBsFC002-00","Épületszerkezetek I.",2,5,"F","EPT",{TERV:.5,ALK:.3,DIG:.2}),
+  C("BMEEOVKBsFC001-00","Környezetvédelem",2,4,"F","VIZ",{ALK:.5,ABS:.3,TEREP:.2}),
+  C("BMETEMIBsMMAT3-00","Matematika A3",3,3,"F","MAT",{ABS:.8,SZAM:.2}),
+  C("BMEEOEMBsFC003-00","Építőanyagok és kémia",3,6,"V","EPT",{TEREP:.5,ALK:.3,ABS:.2}),
+  C("BMEEOFTBsFC002-00","Építőipari digitalizáció",3,5,"F","DIG",{DIG:.8,TERV:.2}),
+  C("BMEEOGMBsFC003-00","Földművek",3,3,"V","GEOT",{ALK:.5,SZAM:.3,TEREP:.2}),
+  C("BMEEOHSBsFC001-00","Tartószerkezetek méretezésének alapjai",3,3,"F","MECH",{SZAM:.6,ALK:.2,TERV:.2}),
+  C("BMEEOTMBsFC004-00","Építőmérnöki mechanika",3,3,"F","MECH",{SZAM:.6,ABS:.4}),
+  C("BMEEOUVBsFC001-00","Utak",3,4,"V","KOZL",{ALK:.6,TERV:.2,SZAM:.2}),
+  C("BMEEOVVBsFC001-00","Hidraulika",3,3,"V","VIZ",{ABS:.4,SZAM:.4,ALK:.2}),
+  C("BMEEOEMBsFC004-00","Építőmérnökök szerepe a fenntarthatóságban",4,3,"F","VIZ",{ALK:.6,ABS:.4}),
+  C("BMEEOGMBsFC004-00","Alapozás",4,4,"V","GEOT",{SZAM:.4,ALK:.4,TEREP:.2}),
+  C("BMEEOHSBsFC002-00","Acélszerkezetek I.",4,3,"F","MECH",{SZAM:.6,ALK:.2,TERV:.2}),
+  C("BMEEOHSBsFC003-00","Vasbetonszerkezetek I.",4,3,"F","MECH",{SZAM:.6,ALK:.2,TERV:.2}),
+  C("BMEEOUVBsFC002-00","Vasúti pályák",4,4,"V","KOZL",{ALK:.6,TERV:.2,SZAM:.2}),
+  C("BMEEOVKBsFC002-00","Közművek",4,3,"V","VIZ",{ALK:.7,TERV:.3}),
+  C("BMEEOVVBsFC002-00","Vízmérnöki alapismeretek",4,6,"V","VIZ",{ALK:.5,SZAM:.3,ABS:.2}),
+  C("BMEEPEKBsXKIV1-00","Építéskivitelezés I.",4,4,"F","EPT",{ALK:.8,TERV:.2})
+];
+const byCode = Object.fromEntries(COURSES.map(c=>[c.code,c]));
+const TOTAL_CORE_CR = COURSES.reduce((s,c)=>s+c.cr,0);
+const FOUNDATION = {
+  "BMETEMIBsMMAT1-00":"a teljes matematika-vonal és a mechanika előfeltétele; belépési kapu is",
+  "BMETEMIBsMMAT2-00":"a Matematika A3 és a mérnöki számítások alapja; belépési kapu is",
+  "BMEEOTMBsFC002-00":"a Szilárdságtan és minden mechanikai/szerkezeti tárgy alapja",
+  "BMEEOTMBsFC003-00":"a tartószerkezeti és geotechnikai vonal kapuja (≥3 kell több specializációhoz)",
+  "BMEEOGMBsFC002-00":"a geotechnikai és közlekedési tárgyak alapja (Földművek, Alapozás, pályaszerkezetek)",
+  "BMEEOAFBsFC001-00":"a geodéziai vonal (Geodézia II., mérőgyakorlat, térinformatika) alapja",
+  "BMEEOEMBsFC003-00":"az építéstechnológiai és geotechnikai anyagismeret alapja"
+};
+const SPECS = [
+  {id:"TART", nm:"Tartószerkezetek", gond:"Hidak és Szerkezetek Tanszék",
+   cel:"Magasépítési tartószerkezetek (csarnokok, vázas épületek) tervezése; összetett mérnöki gondolkodás, komplex méretezés, acél-, vasbeton- és faszerkezetek.",
+   entry:["BMEEOTMBsFC004-00","BMEEOHSBsFC002-00","BMEEOHSBsFC003-00"], szil3:true, avg3:true,
+   demand:{ABS:.9,SZAM:1,TERV:.6,DIG:.3,TEREP:.2,ALK:.5}},
+  {id:"EPIT", nm:"Építéstechnológia és építményinformációs menedzsment", gond:"Építőanyagok és Magasépítés Tanszék",
+   cel:"Kivitelezés, építéselőkészítés, betontechnológia, energiahatékony épületek, modellalapú (BIM) tervezés és szervezés, anyagismeret.",
+   entry:["BMEEOEMBsFC002-00","BMEEOEMBsFC003-00","BMEEOTMBsFC004-00"], szil3:true, avg3:false,
+   demand:{ABS:.4,SZAM:.6,TERV:.8,DIG:.9,TEREP:.4,ALK:1}},
+  {id:"GEOT", nm:"Geotechnika", gond:"Geotechnika és Mérnökgeológia Tanszék",
+   cel:"Talaj- és kőzetkörnyezet feltárása, alapozások, támfalak, földalatti műtárgyak, mélyépítési technológiák, mérnökgeológia.",
+   entry:["BMEEOTMBsFC003-00","BMEEOGMBsFC004-00","BMEEOEMBsFC003-00"], szil3:true, avg3:true,
+   demand:{ABS:.6,SZAM:.8,TERV:.3,DIG:.3,TEREP:.7,ALK:.8}},
+  {id:"KOZL", nm:"Közlekedési létesítmények", gond:"Út és Vasútépítési Tanszék",
+   cel:"Pályaszerkezetek, forgalomtechnika, út- és vasúttervezés, kivitelezés és üzemeltetés, komplex közlekedésépítési projektek, csoportmunka.",
+   entry:["BMEEOGMBsFC002-00","BMEEOUVBsFC001-00","BMEEOUVBsFC002-00"], szil3:false, avg3:true,
+   demand:{ABS:.4,SZAM:.6,TERV:.7,DIG:.5,TEREP:.6,ALK:1}},
+  {id:"VIZ", nm:"Vízmérnöki", gond:"Vízépítési és Vízgazdálkodási / Vízi Közmű és Környezetmérnöki Tanszék",
+   cel:"Vízkészlet-gazdálkodás, hidraulikai tervezés, hidrológia, víziközművek, víz- és szennyvíztisztítás, fenntarthatóság, vízkár-elhárítás.",
+   entry:["BMEEOVKBsFC001-00","BMEEOVKBsFC002-00","BMEEOVVBsFC002-00"], szil3:false, avg3:true,
+   demand:{ABS:.7,SZAM:.7,TERV:.3,DIG:.4,TEREP:.6,ALK:.9}},
+  {id:"GEOD", nm:"Geodézia és térinformatika", gond:"Általános- és Felsőgeodézia / Fotogrammetria és Térinformatika Tanszék",
+   cel:"Térbeli adatgyűjtés korszerű, automatizált mérőrendszerekkel; adatfeldolgozás, térinformatika, programozás és adatbáziskezelés, értéknövelt térképi termékek.",
+   entry:["BMEEOAFBsFC002-00","BMEEOEMBsFC002-00","BMEEOFTBsFC002-00"], szil3:false, avg3:true,
+   demand:{ABS:.6,SZAM:.6,TERV:.5,DIG:1,TEREP:1,ALK:.4}}
+];
+
+/* állapot – a böngészőben megjegyezve (csak ezen az eszközön) */
+const KEY="kmb-advisor-v1";
+const state = {};
+COURSES.forEach(c=>state[c.code]={g:null,p:null});
+try{const saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved) for(const k in saved) if(state[k]) state[k]=saved[k];}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+function buildInput(){
+  const host=document.getElementById("semesters"); host.innerHTML="";
+  for(let s=1;s<=4;s++){
+    const list=COURSES.filter(c=>c.sem===s);
+    const cr=list.reduce((a,c)=>a+c.cr,0);
+    const wrap=document.createElement("div"); wrap.className="sem";
+    wrap.innerHTML=`<h3>${s}. félév <span class="cr">${cr} kredit</span></h3>`;
+    const sc=document.createElement("div"); sc.className="tscroll";
+    const t=document.createElement("table"); t.className="courses";
+    t.innerHTML=`<thead><tr><th>Tárgy</th><th>Kr.</th><th>Ért.</th><th>Érdemjegy</th><th>Részeredmény (ha folyamatban)</th></tr></thead>`;
+    const tb=document.createElement("tbody");
+    list.forEach(c=>{
+      const tr=document.createElement("tr");
+      const ertTxt=c.ert==="V"?"vizsga":c.ert==="F"?"félévközi":"aláírás";
+      const gate=c.gate?` <span class="flag-gate" title="belépési kapu">★</span>`:"";
+      const gradeCell = c.ert==="A"
+        ? `<select class="grade" data-code="${c.code}" aria-label="${c.name}"><option value="">—</option><option value="5">aláírás megvan</option></select>`
+        : `<select class="grade" data-code="${c.code}" aria-label="${c.name} érdemjegy"><option value="">—</option><option value="5">jeles (5)</option><option value="4">jó (4)</option><option value="3">közepes (3)</option><option value="2">elégséges (2)</option><option value="1">elégtelen (1)</option></select>`;
+      const partCell = c.ert==="A" ? `<span class="note">kritérium</span>`
+        : `<input class="partial" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="%" data-code="${c.code}" aria-label="${c.name} részeredmény"> <span class="note">%</span>`;
+      tr.innerHTML=`<td><div class="cname">${c.name}${gate}</div><div class="ccode">${c.code}</div></td><td>${c.cr}</td><td><span class="tag ${c.ert}">${ertTxt}</span></td><td class="gc">${gradeCell}</td><td class="pc">${partCell}</td>`;
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); sc.appendChild(t); wrap.appendChild(sc); host.appendChild(wrap);
+  }
+  host.querySelectorAll("select.grade").forEach(sel=>sel.addEventListener("change",e=>{
+    const v=e.target.value; state[e.target.dataset.code].g=v?+v:null; afterChange();}));
+  host.querySelectorAll("input.partial").forEach(inp=>inp.addEventListener("input",e=>{
+    const v=e.target.value; state[e.target.dataset.code].p=v===""?null:Math.max(0,Math.min(100,+v)); afterChange();}));
+}
+function syncInputsFromState(){
+  document.querySelectorAll("select.grade").forEach(sel=>{const st=state[sel.dataset.code]; sel.value=st.g?String(st.g):"";});
+  document.querySelectorAll("input.partial").forEach(inp=>{const st=state[inp.dataset.code]; inp.value=(st.p==null?"":st.p);});
+}
+function afterChange(){ save(); updateProgress(); render(); }
+function updateProgress(){
+  const filled=COURSES.filter(c=>state[c.code].g!=null).length;
+  const passedCr=COURSES.filter(c=>state[c.code].g!=null&&state[c.code].g>=2).reduce((a,c)=>a+c.cr,0);
+  document.getElementById("progress").innerHTML=`${filled}/${COURSES.length} tárgy kitöltve · teljesített kredit (becslés): <b>${passedCr}</b>/${TOTAL_CORE_CR}`;
+}
+
+const grade=code=>state[code].g;
+const hasGrade=code=>state[code].g!=null;
+function passedCredits(){return COURSES.filter(c=>hasGrade(c.code)&&grade(c.code)>=2).reduce((a,c)=>a+c.cr,0);}
+function catAverages(){
+  const acc={}; Object.keys(CATS).forEach(k=>acc[k]={w:0,s:0});
+  COURSES.forEach(c=>{ if(c.ert==="A")return; if(hasGrade(c.code)){ acc[c.cat].w+=c.cr; acc[c.cat].s+=c.cr*grade(c.code);} });
+  const out={}; Object.keys(CATS).forEach(k=>out[k]=acc[k].w?acc[k].s/acc[k].w:null); return out;
+}
+function axisStrength(){
+  const acc={}; Object.keys(AXES).forEach(k=>acc[k]={w:0,s:0});
+  COURSES.forEach(c=>{ if(c.ert==="A")return; if(hasGrade(c.code)){ for(const ax in c.comp){const w=c.comp[ax]*c.cr; acc[ax].w+=w; acc[ax].s+=w*grade(c.code);} }});
+  const out={}; Object.keys(AXES).forEach(k=>out[k]=acc[k].w?acc[k].s/acc[k].w:null); return out;
+}
+const to100=g=>g==null?null:Math.round((g-1)/4*100);
+function eligibilityCommon(){
+  const credits=passedCredits();
+  const mat1=hasGrade("BMETEMIBsMMAT1-00")&&grade("BMETEMIBsMMAT1-00")>=2;
+  const mat2=hasGrade("BMETEMIBsMMAT2-00")&&grade("BMETEMIBsMMAT2-00")>=2;
+  const orient=hasGrade("BMEEODHBsFC001-00");
+  return {credits,creditsOk:credits>=90,mat1,mat2,orient,ok:(credits>=90&&mat1&&mat2&&orient)};
+}
+function specEntryAvg(sp){const gs=sp.entry.filter(c=>hasGrade(c)).map(c=>grade(c)); return gs.length?gs.reduce((a,b)=>a+b,0)/gs.length:null;}
+function relAxis(ax){
+  const vals={}; const known=[];
+  Object.keys(AXES).forEach(k=>{ if(ax[k]!=null){vals[k]=(ax[k]-1)/4; known.push(vals[k]);} });
+  if(!known.length) return null;
+  const mean=known.reduce((a,b)=>a+b,0)/known.length;
+  const r={}; Object.keys(vals).forEach(k=>r[k]=vals[k]-mean); return r;
+}
+function affinity(sp,rel){
+  if(!rel) return null; let num=0,den=0;
+  for(const ax in sp.demand){ if(rel[ax]!=null){num+=sp.demand[ax]*rel[ax]; den+=sp.demand[ax];} }
+  if(den===0) return null;
+  return Math.max(0,Math.min(100,Math.round(50+(num/den)*140)));
+}
+function topContrib(sp,rel,sign){
+  if(!rel) return [];
+  const arr=Object.keys(sp.demand).filter(ax=>rel[ax]!=null).map(ax=>({ax,v:sp.demand[ax]*rel[ax]}));
+  arr.sort((a,b)=>sign>0?b.v-a.v:a.v-b.v);
+  return arr.filter(x=>sign>0?x.v>0.02:x.v<-0.02).slice(0,2).map(x=>AXES[x.ax].hu);
+}
+function flags(){
+  const out=[];
+  if(hasGrade("BMETEMIBsMMAT1-00")&&grade("BMETEMIBsMMAT1-00")<2) out.push({sev:"bad",t:"Matematika A1 nincs teljesítve",w:"Ez belépési kapu minden specializációhoz, és a teljes matematika-vonal előfeltétele."});
+  if(hasGrade("BMETEMIBsMMAT2-00")&&grade("BMETEMIBsMMAT2-00")<2) out.push({sev:"bad",t:"Matematika A2 nincs teljesítve",w:"Belépési kapu minden specializációhoz."});
+  COURSES.forEach(c=>{
+    if(!(c.code in FOUNDATION)) return;
+    if(hasGrade(c.code)){
+      const g=grade(c.code);
+      if(g<2) out.push({sev:"bad",t:`${c.name}: elégtelen`,w:FOUNDATION[c.code]+" — pótlás elsődleges."});
+      else if(g===2) out.push({sev:"warn",t:`${c.name}: éppen elégséges (2)`,w:FOUNDATION[c.code]+". A ráépülő tárgyak nehezebbek lehetnek; érdemes megerősíteni az alapokat."});
+    } else if(state[c.code].p!=null&&state[c.code].p<40){
+      out.push({sev:"warn",t:`${c.name}: részeredmény bukásközeli (${state[c.code].p}%)`,w:FOUNDATION[c.code]+". Most van mód beavatkozni."});
+    }
+  });
+  COURSES.forEach(c=>{
+    if(c.code in FOUNDATION) return;
+    if(!hasGrade(c.code)&&state[c.code].p!=null&&state[c.code].p<40)
+      out.push({sev:"warn",t:`${c.name}: részeredmény alacsony (${state[c.code].p}%)`,w:"Folyamatban lévő tárgy, a jelenlegi részeredmény bukásközeli."});
+  });
+  const szg=grade("BMEEOTMBsFC003-00");
+  if(szg!=null&&szg<3) out.push({sev:"warn",t:`Szilárdságtan a specializációs küszöb alatt (${szg})`,w:"A Tartószerkezetek, Geotechnika és Építéstechnológia specializációhoz legalább közepes (3) szükséges belőle."});
+  return out;
+}
+const anyData=()=>COURSES.some(c=>state[c.code].g!=null||state[c.code].p!=null);
+
+function render(){
+  const has=anyData();
+  document.getElementById("out-empty").classList.toggle("hide",has);
+  document.getElementById("out-body").classList.toggle("hide",!has);
+  if(!has) return;
+  const elig=eligibilityCommon(); const cats=catAverages();
+  let w=0,s=0; COURSES.forEach(c=>{if(c.ert!=="A"&&hasGrade(c.code)){w+=c.cr;s+=c.cr*grade(c.code);}}); const gpa=w?s/w:null;
+  const bestCat=Object.keys(cats).filter(k=>cats[k]!=null).sort((a,b)=>cats[b]-cats[a])[0];
+  document.getElementById("summary-cards").innerHTML=`
+    <div class="mcard"><div class="k">Súlyozott tanulmányi átlag</div><div class="v">${gpa?gpa.toFixed(2):"–"}</div><div class="note">a teljesített, jeggyel záruló tárgyakon</div></div>
+    <div class="mcard"><div class="k">Teljesített kredit (törzs)</div><div class="v">${elig.credits}</div><div class="note">a 90 kredites küszöbből (${elig.creditsOk?'<span style="color:var(--good);font-weight:700">elérve</span>':'<span style="color:var(--warn);font-weight:700">még nem</span>'})</div></div>
+    <div class="mcard"><div class="k">Belépési kapuk</div><div class="v">${[elig.mat1,elig.mat2,elig.orient].filter(Boolean).length}/3</div><div class="note">Mat A1 · Mat A2 · Szakmai orientáció</div></div>
+    <div class="mcard"><div class="k">Legerősebb terület</div><div class="v" style="font-size:17px;line-height:1.25">${bestCat?CATS[bestCat].hu:"–"}</div><div class="note">${bestCat?("átlag "+cats[bestCat].toFixed(2)):""}</div></div>`;
+  document.getElementById("cat-bars").innerHTML=Object.keys(CATS).map(k=>{const v=cats[k]; const pct=v?Math.round((v-1)/4*100):0;
+    return `<div class="barrow"><div class="lbl">${CATS[k].hu}</div><div class="bar"><span style="width:${pct}%;background:${v?'var(--brand)':'var(--line)'}"></span></div><div class="num">${v?v.toFixed(2):"–"}</div></div>`;}).join("");
+  const ax=axisStrength();
+  document.getElementById("axis-bars").innerHTML=Object.keys(AXES).map(k=>{const v=ax[k]; const pct=to100(v);
+    return `<div class="barrow"><div class="lbl" title="${AXES[k].d}">${AXES[k].hu}</div><div class="bar"><span style="width:${v?pct:0}%;background:${v?'var(--accent)':'var(--line)'}"></span></div><div class="num">${pct!=null?pct+"%":"–"}</div></div>`;}).join("");
+  const rel=relAxis(ax); let insight="";
+  if(rel){
+    const ent=Object.keys(rel).sort((a,b)=>rel[b]-rel[a]);
+    const strong=ent.filter(k=>rel[k]>0.03).slice(0,2).map(k=>AXES[k].hu);
+    const weak=ent.filter(k=>rel[k]<-0.03).slice(-2).map(k=>AXES[k].hu);
+    if(strong.length) insight+=`A profilodhoz képest kiemelkednek: <b>${strong.join(" és ")}</b> jellegű feladatok. `;
+    if(weak.length) insight+=`Viszonylag nehezebben mennek: <b>${weak.join(" és ")}</b> jellegű feladatok — ezeket érdemes tudatosan erősíteni, és figyelembe venni a specializáció választásánál.`;
+  }
+  document.getElementById("axis-insight").innerHTML=insight;
+  const fl=flags(); fl.sort((a,b)=>(a.sev==="bad"?0:1)-(b.sev==="bad"?0:1));
+  document.getElementById("flags").innerHTML = fl.length
+    ? fl.map(f=>`<li><span class="sev ${f.sev}">${f.t}.</span> <span class="why">${f.w}</span></li>`).join("")
+    : `<li><span class="sev ok">Nincs kiemelt kockázat.</span> <span class="why">A kitöltött alapozó tárgyak rendben vannak.</span></li>`;
+  renderSpecs(rel);
+}
+function renderSpecs(rel){
+  const elig=eligibilityCommon();
+  const rows=SPECS.map(sp=>{
+    const avg=specEntryAvg(sp); const szilG=grade("BMEEOTMBsFC003-00");
+    const szilOk=!sp.szil3||(szilG!=null&&szilG>=3);
+    const avgOk=!sp.avg3||avg==null||avg>=3.0;
+    const aff=affinity(sp,rel);
+    const rankChance=avg==null?null:Math.round(Math.max(0,Math.min(100,(avg-2.5)/2.0*100)));
+    const eligible=elig.ok&&szilOk&&avgOk;
+    const sortScore=(aff??40)*0.6+(rankChance??45)*0.4-(eligible?0:15);
+    return {sp,avg,szilOk,avgOk,aff,rankChance,eligible,sortScore};
+  });
+  rows.sort((a,b)=>b.sortScore-a.sortScore);
+  document.getElementById("specs").innerHTML=rows.map((r,i)=>{
+    const sp=r.sp; const strongAx=topContrib(sp,rel,1), weakAx=topContrib(sp,rel,-1);
+    let expl=`<b>Miért:</b> `;
+    if(r.aff!=null){
+      if(strongAx.length) expl+=`jól illik hozzád a <b>${strongAx.join(" és ")}</b> jellegű munka, amit ez a specializáció igényel. `;
+      if(weakAx.length) expl+=`Ami kihívás lehet: <b>${weakAx.join(" és ")}</b>. `;
+    } else expl+=`az illeszkedéshez tölts ki több tárgyat. `;
+    const el=[];
+    if(!elig.creditsOk) el.push(`90 kredit még nincs meg (${elig.credits})`);
+    if(!elig.mat1||!elig.mat2) el.push(`Matematika A1/A2 hiányzik`);
+    if(!elig.orient) el.push(`Szakmai orientáció aláírás hiányzik`);
+    if(sp.szil3&&!r.szilOk) el.push(`Szilárdságtan ≥3 szükséges`);
+    if(sp.avg3&&!r.avgOk) el.push(`a belépő tárgyak átlaga ${r.avg?r.avg.toFixed(2):"?"} < 3,0`);
+    const eligLine=r.eligible?`<span class="pill ok">Jogosult</span>`:`<span class="pill no">Feltétel hiányzik</span> <span class="note">${el.join(" · ")||"adj meg több jegyet"}</span>`;
+    const nFilled=sp.entry.filter(c=>hasGrade(c)).length;
+    const rankLine=r.avg==null?`<span class="note">rangsoroló tárgyak még nincsenek kitöltve</span>`
+      :`rangsoroló tárgyak átlaga <b>${r.avg.toFixed(2)}</b> <span class="note">(${nFilled}/${sp.entry.length} tárgy)</span>${sp.avg3?` · küszöb 3,0`:``} · rangsor-esély <b>${r.rankChance}%</b>`;
+    return `<div class="speccard ${r.eligible?"elig":"inelig"}">
+      <div class="hd"><span class="rank">${i+1}</span><span class="nm">${sp.nm}</span><span class="score">${r.aff!=null?r.aff+"%":"–"} <span class="note" style="font-weight:500">illeszkedés</span></span></div>
+      <div style="margin-top:8px">${eligLine}</div>
+      <div class="expl">${rankLine}</div>
+      <div class="expl">${expl}</div>
+      <div class="expl"><b>Rangsoroló tárgyak:</b> ${sp.entry.map(c=>byCode[c].name).join(", ")}.</div>
+      <div class="expl"><span class="note">${sp.cel}</span></div></div>`;
+  }).join("");
+}
+function buildMethod(){
+  document.getElementById("m-cats").innerHTML=Object.keys(CATS).map(k=>`<div class="axis-def"><b>${CATS[k].hu}</b><span class="note">${COURSES.filter(c=>c.cat===k).map(c=>c.name).join(" · ")}</span></div>`).join("");
+  document.getElementById("m-axes-def").innerHTML=Object.keys(AXES).map(k=>`<div class="axis-def"><b>${AXES[k].hu}</b><span class="note">${AXES[k].d}</span></div>`).join("");
+  const axKeys=Object.keys(AXES);
+  document.getElementById("m-axis-matrix").innerHTML=`<div class="tscroll"><table class="matrix"><thead><tr><th>Tárgy</th>${axKeys.map(a=>`<th>${AXES[a].hu.split(" ")[0]}</th>`).join("")}</tr></thead><tbody>`+
+    COURSES.filter(c=>c.ert!=="A").map(c=>`<tr><td class="rowh">${c.name}</td>`+axKeys.map(a=>{const w=c.comp[a]||0; const cls=w>=.6?"m3":w>=.3?"m2":w>0?"m1":""; return `<td class="${cls}">${w?Math.round(w*100):""}</td>`;}).join("")+`</tr>`).join("")+
+    `</tbody></table></div><p class="note">A cellák a tárgy hozzájárulását mutatják az adott feladattípus-tengelyhez (%).</p>`;
+  document.getElementById("m-specs").innerHTML=SPECS.map(sp=>{
+    const bars=Object.keys(AXES).map(a=>{const w=Math.round((sp.demand[a]||0)*100); return `<div class="barrow"><div class="lbl">${AXES[a].hu}</div><div class="bar"><span style="width:${w}%"></span></div><div class="num">${w}%</div></div>`;}).join("");
+    const req=[`Rangsoroló/belépő tárgyak: <b>${sp.entry.map(c=>byCode[c].name).join(", ")}</b>`];
+    if(sp.szil3) req.push("Szilárdságtan legalább közepes (3)");
+    req.push(sp.avg3?"a belépő tárgyak átlaga ≥ 3,0":"a belépő tárgyak átlagára nincs külön követelmény");
+    return `<details class="m"><summary>${sp.nm}</summary><div class="body"><p class="note">Gondozó: ${sp.gond}</p><p>${sp.cel}</p><h3>Belépési / rangsorolási feltételek</h3><ul class="clean">${req.map(x=>`<li>${x}</li>`).join("")}</ul><h3>Feladattípus-igény profil</h3>${bars}</div></details>`;
+  }).join("");
+}
+function showTab(name){
+  document.querySelectorAll("nav.tabs button[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name));
+  ["input","out","method"].forEach(t=>document.getElementById("tab-"+t).classList.toggle("hide",name!==t));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav.tabs button[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+
+const SAMPLE={
+  "BMETEMIBsMMAT0-00":4,"BMETEMIBsMMAT1-00":3,"BMEEOTMBsFC001-00":4,"BMEEOTMBsFC002-00":3,
+  "BMEEOEMBsFC001-00":4,"BMEEOFTBsFC001-00":4,"BMEEOGMBsFC001-00":5,"BMEEOAFBsFC001-00":5,"BMEEODHBsFC001-00":5,
+  "BMETEMIBsMMAT2-00":3,"BMEEOTMBsFC003-00":2,"BMEEOGMBsFC002-00":5,"BMEEOAFBsFC002-00":5,
+  "BMEEOAFBsFC003-00":5,"BMEEOEMBsFC002-00":4,"BMEEOVKBsFC001-00":4,
+  "BMETEMIBsMMAT3-00":3,"BMEEOEMBsFC003-00":4,"BMEEOFTBsFC002-00":4,"BMEEOGMBsFC003-00":4,
+  "BMEEOHSBsFC001-00":3,"BMEEOTMBsFC004-00":3,"BMEEOUVBsFC001-00":5,"BMEEOVVBsFC001-00":3
+};
+document.getElementById("load-sample").addEventListener("click",()=>{
+  COURSES.forEach(c=>state[c.code]={g:(c.code in SAMPLE)?SAMPLE[c.code]:null,p:null});
+  state["BMEEOGMBsFC004-00"]={g:null,p:35};
+  syncInputsFromState(); afterChange(); showTab("out");
+});
+document.getElementById("clear").addEventListener("click",()=>{
+  COURSES.forEach(c=>state[c.code]={g:null,p:null}); syncInputsFromState(); afterChange();
+});
+document.getElementById("fbcopy").addEventListener("click",async()=>{
+  const msg=document.getElementById("fbmsg");
+  const txt="[Hallgatói tanácsadó – visszajelzés]\n"+document.getElementById("fbtext").value;
+  try{await navigator.clipboard.writeText(txt); msg.textContent="Kimásolva – illeszd be egy e-mailbe.";}
+  catch(e){msg.textContent="A másolás nem sikerült; jelöld ki és másold a szöveget kézzel.";}
+});
+
+buildInput(); syncInputsFromState(); buildMethod(); updateProgress(); render();
+}
+</script>
+</body>
+</html>
